@@ -96,9 +96,7 @@ switch_workspace = "prefix+shift+1..9"   # optional indexed binding, e.g. "prefi
 # close_tab = "prefix+shift+x"
 # rename_pane = "prefix+shift+p"
 # edit_scrollback = "prefix+e"
-# NOTE: the default prefix+h is taken by the hunk diff command below, which
-# silently shadows it. Move pane-left off h so it stays reachable.
-focus_pane_left = "prefix+shift+h"
+# focus_pane_left = "prefix+h"
 # focus_pane_down = "prefix+j"
 # focus_pane_up = "prefix+k"
 # focus_pane_right = "prefix+l"
@@ -129,13 +127,6 @@ navigate_workspace_down = "down"
 # type = "pane"
 # command = "lazygit"
 
-# herdr-plugin-hunk: prefix+h で worktree diff
-[[keys.command]]
-key = "prefix+h"
-type = "shell"
-command = "herdr plugin action invoke hunk.diff.worktree-split"
-description = "Open worktree diff in split pane"
-
 # claude-branch plugin: prefix+shift+b で claude セッションを新 pane にフォーク
 # (要 herdr plugin link configs/herdr/plugins/claude-branch — マシンごとに1回)
 [[keys.command]]
@@ -143,6 +134,14 @@ key = "prefix+shift+b"
 type = "shell"
 command = "herdr plugin action invoke claude.branch.split"
 description = "Branch claude session into new pane"
+
+[[keys.command]]
+key = "prefix+t"
+type = "popup"
+command = "exec \"${SHELL:-sh}\""
+description = "open scratch terminal"
+width = "80%"
+height = "80%"
 
 # Legacy indexed shortcut config is still parsed for compatibility.
 # Prefer switch_tab, switch_workspace, and focus_agent for new configs.

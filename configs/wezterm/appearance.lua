@@ -19,6 +19,7 @@ function module.apply_to_config(config)
 	config.font = wezterm.font_with_fallback({
 		{
 			family = "UDEV Gothic 35NF",
+			weight = "Bold",
 			assume_emoji_presentation = false,
 		},
 		{
@@ -31,6 +32,7 @@ function module.apply_to_config(config)
 	--
 	-- Tab
 	--
+	config.hide_tab_bar_if_only_one_tab = true
 	config.show_close_tab_button_in_tabs = false
 	config.show_new_tab_button_in_tab_bar = false
 
