@@ -17,3 +17,6 @@ configs/fish/config.fish
 
 # fish backup files (e.g. conf.d/fish_frozen_*.fish.bak)
 configs/fish/conf.d/*.bak
+
+# distributed by dinii setup-dinii-standards (sends logs to a company GCP project)
+dot_claude/executable_statusline.ts
