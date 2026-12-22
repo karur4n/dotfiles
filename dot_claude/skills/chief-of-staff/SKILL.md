@@ -16,7 +16,7 @@ chief はプロジェクトに 1 人。自分の Rex セッションがプロジ
 
 | どこ | 名前 | 例 |
 |---|---|---|
-| Rex セッション | プロジェクト。英小文字とハイフン 2〜4 語 | `paypay-release` |
+| Rex セッション | プロジェクト。| `paypay-release` |
 | タブ・pane | 作業。日本語で短く | `端末 captured #53251` |
 | 子の Claude（`claude -n`） | `<セッション名>/<作業>` | `paypay-release/sdr-check` |
 
@@ -38,12 +38,14 @@ chief はプロジェクトに 1 人。自分の Rex セッションがプロジ
 
    | 内容 | `--model` | `--effort` |
    |---|---|---|
-   | 設計、原因の見えない不具合、決済・送金のロジック変更、本番データの補正 | `opus` | `xhigh` |
-   | ふつうの実装、調査、PR の指摘対応、レビュー | `opus` | `high` |
+   | 設計、原因の見えない不具合、決済・送金のロジック変更、本番データの補正 | `opus` | `high` |
+   | ふつうの実装、調査、PR の指摘対応、レビュー | `opus` | `medium` |
    | 文面の下書き、定型の調べもの、すぐ終わる確認 | `sonnet` | `medium` |
    | CI やログの見張り、機械的な置き換え | `haiku` | `medium` |
 
-   `fable` は、ユーザーが指定したときか、同じ依頼を `opus` `xhigh` で 2 回やって終わりの条件を満たせなかったときだけ使う。ユーザーが model を指定したらそれに従う。起動したら、選んだ model と effort をユーザーに一言伝える。
+   **Codex に振る（実験）。** ユーザーが model を指定していなければ、表で決めたあと `echo $((RANDOM % 3))` を実行し、`0` が出たら（3 回に 1 回）その依頼は Codex に任せる。effort は表の値をそのまま使う。
+
+   `fable` は、ユーザーが指定したときか、同じ依頼を `opus` `xhigh` で 2 回やって終わりの条件を満たせなかったときだけ使う。ユーザーが model を指定したらそれに従う。「Codex で」と言われたら内容によらず Codex に任せる。起動したら、選んだ model と effort をユーザーに一言伝える（Codex に振ったときは、表なら何を選んでいたかも添える）。Codex を選んだら、手順 3〜5 の代わりに「Codex に任せる」に進む。
 3. **子を起動する。** 依頼文は下の「依頼文」の形で書く。`claude` 以降は共通: `-- claude -n <セッション名>/<作業> --model <model> --effort <effort> --permission-mode <chief の mode> '<依頼文>'`
    - タブ: `rex window new '<タブ名>' -c <作業ディレクトリ> --focus=false --json -- claude ...`（`.window_id`、`.block_ids[0]`）
    - pane: `rex split -b <隣の block> --split=right -c <作業ディレクトリ> --label <作業> --focus=false --json -- claude ...`（`.block_ids[0]`）。chief の pane を分割するときは `<隣の block>` に `$REX_BLOCK` を使う。
@@ -63,6 +65,28 @@ chief はプロジェクトに 1 人。自分の Rex セッションがプロジ
   - 外に出る操作（push、PR 作成、Slack・Notion への投稿、本番データへの書き込み）の前は止まり、chief に `SendMessage` で確認を求める。
   - 終わったとき、ユーザーの判断が要るときも chief に `SendMessage` で一言送る。
   - Rex セッション名を変えない（`rex session rename` をしない）。
+
+### Codex に任せる（実験）
+
+Codex は `SendMessage` も `ListAgents` も使えない。そこで、シェルの pane で対話型の `codex` を動かし、結果はファイルで受け取る。返事は Codex の入力欄に送る。
+
+1. **起動する。** 依頼文は scratchpad の `codex-<作業>.prompt.md` に書く。置き場所は「任せる」の 1 と同じで、コマンドを付けずに pane かタブを開き（シェルが立ち上がる）、`rex send -b <block> '<codex コマンド>'` と `rex send-key -b <block> enter` で次を打つ:
+   `codex -C <作業ディレクトリ> -a never <sandbox> -c model_reasoning_effort=<effort> [--add-dir <書かせる別のディレクトリ>] "$(cat <依頼文ファイル>)"`
+   - `<作業ディレクトリ>` は git リポジトリにする。そうでないと Codex は起動を拒む。リポジトリの外に書かせる場所は `--add-dir` で足す。
+   - `<sandbox>`: chief が `bypassPermissions` なら `--dangerously-bypass-approvals-and-sandbox`、それ以外は `--sandbox workspace-write`。BigQuery や gh などネットワークが要る依頼では `-c sandbox_workspace_write.network_access=true` も付ける。
+   - シェルは fish。`"$(cat ...)"` は fish でもそのまま通る。
+   - 数秒後に `rex capture -b <block> --trim --unwrap | tail -n 15` で、依頼文を受けて動き出したかを見る。
+2. **終わりを待つ。** 依頼文で、最後に結果を `<結果ファイル>`（scratchpad の `codex-<作業>.md`、報告の置き場所を決めているならそのファイル）に書かせる。Bash の `run_in_background` で `until [ -s <結果ファイル> ]; do sleep 30; done; sleep 90` を走らせる。書き終わると通知が来る。
+
+依頼文は「依頼文」の形で書き、chief とのやりとりの約束だけ次に置き換える:
+
+- この目的だけをやる。目的の外のこと、外に出る操作（push、PR 作成、Slack・Notion への投稿、本番データへの書き込み）、ユーザーの判断が要ることに当たったら、手を付けずにそこで止まり、聞きたいことを `<結果ファイル>` に書いて終える。
+- 終わったときも、結果の要点を `<結果ファイル>` に書く。
+- Rex セッション名を変えない。
+
+終わったら結果ファイルを読み、「子から相談が来たら」と同じに扱う。返事は `codex-<作業>.reply-<n>.md` に書き、結果の書き先を `codex-<作業>.<n>.md` に変えるよう返事の中で指示する。`rex capture` で Codex の入力欄が空で動いていないことを確かめてから、`rex send -b <block> '<返事ファイル> を読んで、その指示に従ってください'` と `rex send-key -b <block> enter` で送り、新しい結果ファイルで 2 から繰り返す。入力欄に文字があればユーザーの打ちかけなので、送らずにユーザーに伝える。
+
+Codex の子は `ListAgents` に出ない。「状況を確かめる」「片付ける」では、`rex window ls --json` で Codex の pane も数える。閉じた Codex の子は、作業ディレクトリで `codex resume` を打てば一覧から再開できると伝える。
 
 ## 子から相談が来たら
 
