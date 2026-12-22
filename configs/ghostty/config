@@ -1,0 +1,2 @@
+# Claude Code: Shift+Enter で改行
+keybind = shift+enter=text:\x1b\r
