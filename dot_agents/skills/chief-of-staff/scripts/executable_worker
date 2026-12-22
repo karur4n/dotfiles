@@ -2,8 +2,13 @@
 set -euo pipefail
 umask 077
 # Each turn uses a fresh absolute directory containing a prompt.
-dir=$1 engine=$2 model=$3 effort=$4 name=$5 previous=${6:-}
+dir=$1 engine=$2 model=$3 effort=$4 name=$5 mode=$6 previous=${7:-}
 [[ "$dir" = /* && -s "$dir/prompt" ]] || exit 2
+# mode: the chief's permission mode. Children never get more than the chief.
+case "$mode" in
+  acceptEdits|auto|bypassPermissions|manual|dontAsk|plan) ;;
+  *) echo "unknown permission mode: $mode" >&2; exit 2 ;;
+esac
 mkdir "$dir/run"
 out="$dir/run"
 args=(exec)
@@ -17,14 +22,19 @@ case "$engine" in
       args=(--session-id "$id" --name "$name")
     fi
     echo "$id" > "$out/id"
-    claude -p "${args[@]}" --model "$model" --effort "$effort" < "$dir/prompt" | tee "$out/result"
+    claude -p "${args[@]}" --model "$model" --effort "$effort" --permission-mode "$mode" < "$dir/prompt" | tee "$out/result"
     ;;
   codex)
     if [[ -n "$previous" ]]; then
       args=(exec resume "$previous")
     fi
     if [[ "$model" != default ]]; then args+=(-m "$model"); fi
-    codex "${args[@]}" -c approval_policy=never -c sandbox_mode=workspace-write \
+    if [[ "$mode" == bypassPermissions ]]; then
+      sandbox=(--dangerously-bypass-approvals-and-sandbox)
+    else
+      sandbox=(-c approval_policy=never -c sandbox_mode=workspace-write)
+    fi
+    codex "${args[@]}" "${sandbox[@]}" \
       -c "model_reasoning_effort=$effort" --json -o "$out/result" - < "$dir/prompt" |
       tee "$out/events.jsonl" | jq --unbuffered -r '.item.text // .error.message // .message // .type'
     jq -er 'select(.type=="thread.started") | .thread_id' "$out/events.jsonl" > "$out/id"

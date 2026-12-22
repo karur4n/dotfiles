@@ -11,6 +11,7 @@ chief はプロジェクトに 1 人。自分の Rex セッションがプロジ
 
 - 依頼 1 件 = 子 1 人。置き場所は自分のセッションのタブか pane（下の「任せる」）。他のセッションには触らない。
 - 子は与えられた目的だけをやる。目的の外に出るときは止まって chief に相談する。
+- 子は chief と同じ permission mode で起動する（worker の `mode`）。Claude の子には `--permission-mode` で渡し、Codex の子は `bypassPermissions` のときだけ sandbox を外し、それ以外は `workspace-write` で動かす。
 - Codex には `SendMessage` も `ListAgents` も無い。子は `scripts/worker` で 1 ターンずつ非対話で動かし、ターンごとの依頼文と結果をファイルでやりとりする。
 
 状態は名前とファイルに載せ、Rex とターンのディレクトリから読み直す:
@@ -24,7 +25,7 @@ chief はプロジェクトに 1 人。自分の Rex セッションがプロジ
 ターンのディレクトリは `~/.codex/chief-of-staff/<セッションID>/turn.XXXXXXXX/`。`umask 077` で `mktemp -d` して作る。中身:
 
 - `prompt`: chief が書く依頼文
-- `meta`: chief が書く。作業名、cwd、engine、model、effort、window・block ID、前のターンのディレクトリ
+- `meta`: chief が書く。作業名、cwd、engine、model、effort、mode、window・block ID、前のターンのディレクトリ
 - `run/id`（子の会話 ID）、`run/result`（子の最終回答）、`run/done`（正常終了の印）: worker が書く
 
 ## 始めるとき・圧縮の後
@@ -50,14 +51,14 @@ chief はプロジェクトに 1 人。自分の Rex セッションがプロジ
    **Codex に振る（実験）。** ユーザーが model を指定していなければ、表で決めたあと `echo $((RANDOM % 3))` を実行し、`0` が出たら（3 回に 1 回）その依頼は Codex に任せる（engine `codex`、model `default`）。effort は表の値をそのまま使う。
 
    `fable` は、ユーザーが指定したときか、同じ依頼を `opus` `xhigh` で 2 回やって終わりの条件を満たせなかったときだけ使う。ユーザーが model を指定したらそれに従う。「Codex で」と言われたら内容によらず Codex に任せる。起動したら、選んだ model と effort をユーザーに一言伝える（Codex に振ったときは、表なら何を選んでいたかも添える）。
-3. **子を起動する。** ターンのディレクトリを作り、`prompt` に下の「依頼文」を、`meta` に起動条件を書く。engine は `claude` か `codex`、初回の `previous` は空文字。
+3. **子を起動する。** ターンのディレクトリを作り、`prompt` に下の「依頼文」を、`meta` に起動条件を書く。engine は `claude` か `codex`。`mode` は chief の permission mode で、Codex の chief なら sandbox を外して動いているとき（`--dangerously-bypass-approvals-and-sandbox`）は `bypassPermissions`、それ以外は `acceptEdits`。初回の `previous` は空文字。
 
    ```bash
    worker="$HOME/.agents/skills/chief-of-staff/scripts/worker"
    # タブ
-   rex window new -s "$session" "$label" -c "$cwd" --focus=false --keep-open --json -- "$worker" "$dir" "$engine" "$model" "$effort" "$name" "$previous"
+   rex window new -s "$session" "$label" -c "$cwd" --focus=false --keep-open --json -- "$worker" "$dir" "$engine" "$model" "$effort" "$name" "$mode" "$previous"
    # pane（chief の pane を分割するときは anchor に自分の block）
-   rex split -s "$session" -b "$anchor" --split=right --label "$label" -c "$cwd" --focus=false --keep-open --json -- "$worker" "$dir" "$engine" "$model" "$effort" "$name" "$previous"
+   rex split -s "$session" -b "$anchor" --split=right --label "$label" -c "$cwd" --focus=false --keep-open --json -- "$worker" "$dir" "$engine" "$model" "$effort" "$name" "$mode" "$previous"
    ```
 
    返った `.window_id` と `.block_ids[0]` を meta に書く。
@@ -86,7 +87,7 @@ chief はプロジェクトに 1 人。自分の Rex セッションがプロジ
 - **外に出る操作の確認・ユーザーの判断**: 子の文面のままユーザーに伝える。ユーザーの返事を受けてから子に返す。
 - **完了**: 結果を要約してユーザーに伝える。
 
-子に返すときは、新しいターンのディレクトリの `prompt` に返事を書き、前のターンの `run/id` を `previous` にして、同じ cwd・engine・model・effort で「任せる」の 3 から起動する。子の入力欄に `rex send` で打ち込まない（ユーザーの打ちかけを壊す）。
+子に返すときは、新しいターンのディレクトリの `prompt` に返事を書き、前のターンの `run/id` を `previous` にして、同じ cwd・engine・model・effort・mode で「任せる」の 3 から起動する。子の入力欄に `rex send` で打ち込まない（ユーザーの打ちかけを壊す）。
 
 ## 状況を確かめる
 
