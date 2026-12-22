@@ -81,10 +81,10 @@ prefix = "ctrl+t"
 # remove_worktree = ""  # optional, unset by default; opens confirmation
 # rename_workspace = "prefix+shift+w"
 # close_workspace = "prefix+shift+d"
-previous_workspace = ["prefix+up", "alt+up"] # optional, unset by default
-next_workspace = ["prefix+down", "alt+down"]     # optional, unset by default
-previous_agent = "prefix+,"     # optional, unset by default
-next_agent = "prefix+."         # optional, unset by default
+# previous_workspace = "prefix+up" # optional, unset by default
+# next_workspace = "prefix+down"     # optional, unset by default
+# previous_agent = "prefix+,"     # optional, unset by default
+# next_agent = "prefix+."         # optional, unset by default
 # focus_agent = ""        # optional indexed binding, e.g. "prefix+alt+1..9"
 # remote_image_paste = "ctrl+v" # only active in herdr --remote; empty disables raw-key image paste
 # new_tab = "prefix+c"
@@ -112,8 +112,8 @@ switch_workspace = "prefix+shift+1..9"   # optional indexed binding, e.g. "prefi
 
 # Navigate-mode movement. These local shortcuts win while navigate mode is open.
 # They are independent from focus_pane_*. Do not include prefix+, esc, enter, tab, or 1..9 here.
-navigate_workspace_up = "up"
-navigate_workspace_down = "down"
+navigate_workspace_up = "ctrl+k"
+navigate_workspace_down = "ctrl+j"
 # navigate_pane_left = "h"      # left arrow always focuses the pane to the left
 # navigate_pane_down = "j"
 # navigate_pane_up = "k"
@@ -281,7 +281,7 @@ reveal_hidden_cursor_for_cjk_ime = true
 # If the list contains no valid names, the reveal does not apply.
 # Accepted: pi, claude, codex, gemini, cursor, devin, cline, opencode,
 # copilot, kimi, kiro, droid, amp, grok, hermes, kilo, qodercli, qoder.
-cjk_ime_agents = ["claude"]
+cjk_ime_agents = ["claude", "codex", "opencode"]
 # Cursor shape rendered when reveal_hidden_cursor_for_cjk_ime is true.
 # Values: block, steady_block (default), underline, steady_underline, bar, steady_bar.
 # cjk_ime_cursor_shape = "steady_block"

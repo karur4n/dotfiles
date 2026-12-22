@@ -12,7 +12,10 @@
   },
   "markdown_preview": {
     "max_width": 1400.0,
-    "limit_content_width": false
+    "limit_content_width": false,
+    "code_font_family": "UDEV Gothic 35",
+    "font_family": ".SystemUIFont",
+    "font_size": 12.0
   },
   "cursor_animation": {
     "enabled": true
