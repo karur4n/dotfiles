@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chief of Staff"
+  short_description: "依頼を同じ Rex セッションのタブや pane で動かす子の Claude・Codex に任せ、状況を取り次ぐ"
+  default_prompt: "$chief-of-staff として、このプロジェクトの依頼を取り次いでください。"

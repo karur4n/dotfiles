@@ -1,0 +1,35 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+# Each turn uses a fresh absolute directory containing a prompt.
+dir=$1 engine=$2 model=$3 effort=$4 name=$5 previous=${6:-}
+[[ "$dir" = /* && -s "$dir/prompt" ]] || exit 2
+mkdir "$dir/run"
+out="$dir/run"
+args=(exec)
+case "$engine" in
+  claude)
+    if [[ -n "$previous" ]]; then
+      id=$previous
+      args=(--resume "$id")
+    else
+      id=$(uuidgen | tr '[:upper:]' '[:lower:]')
+      args=(--session-id "$id" --name "$name")
+    fi
+    echo "$id" > "$out/id"
+    claude -p "${args[@]}" --model "$model" --effort "$effort" < "$dir/prompt" | tee "$out/result"
+    ;;
+  codex)
+    if [[ -n "$previous" ]]; then
+      args=(exec resume "$previous")
+    fi
+    if [[ "$model" != default ]]; then args+=(-m "$model"); fi
+    codex "${args[@]}" -c approval_policy=never -c sandbox_mode=workspace-write \
+      -c "model_reasoning_effort=$effort" --json -o "$out/result" - < "$dir/prompt" |
+      tee "$out/events.jsonl" | jq --unbuffered -r '.item.text // .error.message // .message // .type'
+    jq -er 'select(.type=="thread.started") | .thread_id' "$out/events.jsonl" > "$out/id"
+    ;;
+  *) exit 2 ;;
+esac
+test -s "$out/result"
+touch "$out/done"
