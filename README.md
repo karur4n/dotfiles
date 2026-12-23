@@ -23,5 +23,4 @@ chezmoi init --source ~/ghq/github.com/karur4n/dotfiles --apply
 
 chezmoi の外で登録が必要なもの。
 
-- Hammerspoon: `ln -s ~/ghq/github.com/karur4n/dotfiles/configs/hammerspoon ~/.hammerspoon`
 - herdr plugin: [configs/herdr/plugins/claude-branch/README.md](configs/herdr/plugins/claude-branch/README.md) の手順で integration install と plugin link を行う
