@@ -1,0 +1,25 @@
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
+
+[tools]
+bun = "latest"
+"cargo:lumen" = "latest"
+"cargo:tree-sitter-cli" = "latest"
+node = "24"
+"npm:@google/gemini-cli" = "latest"
+"npm:@openai/codex" = "0.180.0"
+"npm:agent-browser" = "latest"
+"npm:backlog.md" = "1.48.0"
+"npm:ccmanager" = "latest"
+"npm:difit" = "latest"
+"npm:hunkdiff" = "latest"
+"npm:opencode-ai" = "latest"
+"npm:opensrc" = "latest"
+"npm:portless" = "latest"
+"npm:typescript" = "latest"
+"npm:typescript-language-server" = "latest"
+pitchfork = "latest"
+python = "latest"
+ruby = "latest"
+rust = "latest"
+uv = "latest"

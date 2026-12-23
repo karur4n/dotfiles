@@ -7,7 +7,7 @@ chezmoi の symlink モードで管理する dotfiles。ホームには実体を
 - `dot_*` / `private_dot_*` — chezmoi が home に symlink するエントリ(`dot_claude` → `~/.claude` など)
 - `configs/` — 設定の実体。chezmoi の管理対象外(`.chezmoiignore`)で、`private_dot_config/` 内の `symlink_*.tmpl` がここへの symlink を生成する(`~/.config/fish` → `configs/fish` など)
 - `configs/claude/skills/`, `configs/agents/skills/` — 自作スキルの実体。スキルのディレクトリごとに `~/.claude/skills/<name>`, `~/.agents/skills/<name>` へ symlink する。追加するときは `dot_claude/skills/symlink_<name>.tmpl`(または `dot_agents/skills/`)も作り、`chezmoi apply` する
-- `mise.toml` — このリポジトリで使うツール(bun, node など)
+- `configs/mise/config.toml` — どのディレクトリでも使うツール(bun, node など)。`~/.config/mise` から symlink する
 
 ## セットアップ
 
