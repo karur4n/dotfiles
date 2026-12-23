@@ -4,6 +4,8 @@
 	# グローバル gitignore
 	excludesFile = ~/.gitignore_global
   pager = delta
+	# 未追跡ファイルの走査結果を index に覚えて、git status を速くする
+	untrackedCache = true
 [fetch]
 	# fetch 時に削除されたリモートブランチを自動削除
 	prune = true
