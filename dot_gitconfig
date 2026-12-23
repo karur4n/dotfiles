@@ -3,8 +3,10 @@
 	autocrlf = input
 	# グローバル gitignore
 	excludesFile = ~/.gitignore_global
+	# diff や log を delta で色付き表示
   pager = delta
-	# 未追跡ファイルの走査結果を index に覚えて、git status を速くする
+	# 前回見た未追跡ファイルを覚えておき、変わったフォルダだけ調べて git status を速くする
+	# 大きいリポジトリ向け。各 worktree の初回だけはキャッシュを作るので遅い
 	untrackedCache = true
 [fetch]
 	# fetch 時に削除されたリモートブランチを自動削除
@@ -14,7 +16,7 @@
 [diff]
 	# より賢い差分アルゴリズム
 	algorithm = histogram
-	# 移動しただけの行を別の色で表示
+	# 移動しただけの行を、追加・削除とは別の色で表示
 	colorMoved = plain
 [column]
 	# ブランチ一覧を複数列で表示
@@ -23,23 +25,30 @@
 	# タイポ時に修正候補を提案
 	autocorrect = prompt
 [filter "lfs"]
+	# 大きいファイルを Git LFS で扱う（git lfs install が書き込む標準の設定）
 	required = true
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 [gpg]
+	# 署名に GPG 鍵ではなく SSH 鍵を使う
 	format = ssh
 [gpg "ssh"]
+	# 署名は 1Password に保管した SSH 鍵で行う
 	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
 [commit]
+	# すべてのコミットに署名する
 	gpgsign = true
 	# コミット時に diff を表示
 	verbose = true
 [user]
+	# 署名に使う SSH 公開鍵
 	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFp0XK947M1izzvspy4ydaoVKG/stcmVtvNSGYCLDOm3
 	name = kazuki furukawa
+	# 本当のメールアドレスを公開しないための GitHub の noreply アドレス
 	email = 6816398+karur4n@users.noreply.github.com
 [init]
+	# git init で作る最初のブランチ名
 	defaultBranch = main
 [branch]
 	# ブランチ一覧を最終コミット日順に表示（アルファベット順ではなく）
@@ -62,13 +71,18 @@
 [rebase]
 	# rebase 時に未コミットの変更を自動で stash/unstash
 	autoStash = true
-	# fixup! コミットを rebase -i で自動的にまとめる
+	# git commit --fixup で作ったコミットを、rebase -i のときに対象のコミットの直後へ自動で並べてまとめる
 	autoSquash = true
-	# stack の途中のブランチも一緒に動かす（他の worktree で開いているものは動かない）
+	# stack の一番上を rebase すると、途中のブランチも一緒に動かす
+	# 注意: 他の worktree で開いているブランチは、警告なしで動かないまま残る
 	updateRefs = true
 [interactive]
+	# git add -p などの対話画面の差分も delta で色付けする
   diffFilter = delta --color-only
 [delta]
-  navigate = true  # use n and N to move between diff sections
+	# n / N キーで次 / 前のファイルや変更箇所へ移動
+  navigate = true
+	# 行番号を表示
   line-numbers = true
-  dark = true      # or light = true, or omit for auto-detection
+	# 暗い背景向けの配色（明るい背景なら light = true、消すと自動判定）
+  dark = true
