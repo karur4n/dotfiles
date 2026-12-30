@@ -19,3 +19,4 @@ docs/superpowers
 .claude/scheduled_tasks.json
 
 **/.claude/settings.local.json
+**/CLAUDE.local.md
