@@ -1,4 +1,5 @@
 configs/
 README.md
+CLAUDE.md
 # 会社が配布・更新するので chezmoi では管理しない
 .claude/statusline.ts
